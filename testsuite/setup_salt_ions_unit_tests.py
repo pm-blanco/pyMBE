@@ -18,6 +18,7 @@
 
 import espressomd
 import unittest as ut
+import re
 
 # Create an instance of pyMBE library
 import pyMBE
@@ -193,19 +194,19 @@ class Test(ut.TestCase):
                             "anion_name":"SO4",
                             "c_salt":c_salt_input,
                         "box_l":box_l}
-        self.assertRaises(ValueError, pmb.create_added_salt, **input_parameters)
+        self.assertRaisesRegex(ValueError, re.escape("cation charge must be positive, got cation_charge=-1"), pmb.create_added_salt, **input_parameters)
         # check that create_added_salt raises a ValueError if one provides a anion_name of an object that has been defined with a non-negative charge 
         input_parameters={"cation_name":"Na",
                             "anion_name":"Ca",
                             "c_salt":c_salt_input,
                         "box_l":box_l}
-        self.assertRaises(ValueError, pmb.create_added_salt, **input_parameters)
+        self.assertRaisesRegex(ValueError, re.escape("anion charge must be negative, got anion_charge=+2"), pmb.create_added_salt, **input_parameters)
         # check that create_added_salt raises a ValueError if one provides a c_salt with the wrong dimensionality 
         input_parameters={"cation_name":"Na",
                             "anion_name":"Cl",
                             "c_salt":1*pmb.units.nm,
                         "box_l":box_l}
-        self.assertRaises(ValueError, pmb.create_added_salt, **input_parameters)
+        self.assertRaisesRegex(ValueError, re.escape("Unknown units for c_salt, please provided it in [mol / volume] or [particle / volume], got [nanometer]"), pmb.create_added_salt, **input_parameters)
         # Test that no salt ions are created if the wrong object names are provided
         input_parameters={"cation_name":"Na",
                             "anion_name":"X",

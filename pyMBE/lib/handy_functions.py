@@ -156,7 +156,7 @@ def define_protein_AA_particles(topology_dict, pmb, pka_set,  lj_setup_mode="wca
     """
     valid_lj_setups = ["wca"]
     if lj_setup_mode not in valid_lj_setups:
-        raise ValueError('Invalid key for the lj setup, supported setup modes are {valid_lj_setups}')
+        raise ValueError(f'Invalid key for the lj setup, supported setup modes are {valid_lj_setups}')
     if lj_setup_mode == "wca":
         sigma = 1*pmb.units.Quantity("reduced_length")
         epsilon = 1*pmb.units.Quantity("reduced_energy")
@@ -189,7 +189,7 @@ def define_protein_AA_residues(sequence, model, pmb):
 
     Args:
         sequence ('str'):
-                Protein sequence, following the one letter amino acid convention.
+                Protein sequence, following the one-letter amino acid convention.
                
         model ('str'):
             Coarse-grained representation to use. Supported options:
@@ -358,21 +358,21 @@ def get_metal_ions_charge_number_map():
 
 def protein_sequence_parser(sequence):
     """
-    Parses `sequence` to the one letter code for amino acids.
+    Parses `sequence` to the one-letter code for amino acids.
     
     Args:
-        sequence(`str` or `lst`): 
+        sequence(`str` or `list`):
             Sequence of the amino acid. 
 
     Returns:
-        (`lst`): `
-            sequence` using the one letter code.
+        (`list`):
+            `sequence` using the one-letter code.
     
     Notes:
         - Accepted formats for `sequence` are:
-            - `lst` with one letter or three letter code of each aminoacid in each element
-            - `str` with the sequence using the one letter code
-            - `str` with the squence using the three letter code, each aminoacid must be separated by a hyphen "-"
+            - `list` with one-letter or three-letter code of each amino acid in each element
+            - `str` with the sequence using the one-letter code
+            - `str` with the sequence using the three-letter code, each amino acid must be separated by a hyphen "-"
     """
     # Aminoacid key
     keys={"ALA": "A",
@@ -412,7 +412,7 @@ def protein_sequence_parser(sequence):
                         if residue.upper() in keys.values():
                             residue_ok=residue.upper()
                         else:
-                            raise ValueError("Unknown one letter code for a residue given: ", residue, " please review the input sequence")
+                            raise ValueError(f"Unknown residue one-letter code '{residue}', please review the input sequence")
                     clean_sequence.append(residue_ok)
                 else:
                     if residue in keys.keys():
@@ -421,7 +421,7 @@ def protein_sequence_parser(sequence):
                         if residue.upper() in keys.keys():
                             clean_sequence.append(keys[residue.upper()])
                         else:
-                            raise ValueError("Unknown  code for a residue: ", residue, " please review the input sequence")
+                            raise ValueError(f"Unknown residue code '{residue}', please review the input sequence")
         else:
             for residue in sequence:
                 if residue in keys.values():
@@ -430,7 +430,7 @@ def protein_sequence_parser(sequence):
                     if residue.upper() in keys.values():
                         residue_ok=residue.upper()
                     else:
-                        raise ValueError("Unknown one letter code for a residue: ", residue, " please review the input sequence")
+                        raise ValueError(f"Unknown residue one-letter code '{residue}', please review the input sequence")
                 clean_sequence.append(residue_ok)
     if isinstance(sequence, list):
         for residue in sequence:
@@ -442,6 +442,6 @@ def protein_sequence_parser(sequence):
                 elif (residue.upper() in keys.keys()):
                     residue_ok= keys[residue.upper()]
                 else:
-                    raise ValueError("Unknown code for a residue: ", residue, " please review the input sequence")
+                    raise ValueError(f"Unknown residue code '{residue}', please review the input sequence")
             clean_sequence.append(residue_ok)
     return clean_sequence

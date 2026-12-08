@@ -413,6 +413,10 @@ class pymbe_library():
         self.simulation_engine._delete_particles(particle_ids)
 
     def add_instances_to_engine(self):
+        """
+        Adds the set of particles instances and bond instances and angle instances
+        that are not already present in the pymbe data base.
+        """
         self.simulation_engine.add_instances_to_engine()
 
     def calculate_center_of_mass(self, instance_id, pmb_type):
@@ -670,7 +674,7 @@ class pymbe_library():
 
     def create_added_salt(self, box_l, cation_name, anion_name, c_salt):    
         """
-        Creates a 'c_salt' concentration of 'cation_name' and 'anion_name' ions into the 'espresso_system'.
+        Creates a 'c_salt' concentration of 'cation_name' and 'anion_name' ions into the system.
 
         Args:
             cation_name('str'): 'name' of a particle with a positive charge.
@@ -678,7 +682,7 @@ class pymbe_library():
             c_salt('float'): Salt concentration.
             
         Returns:
-            c_salt_calculated('float'): Calculated salt concentration added to 'espresso_system'.
+            c_salt_calculated('float'): Calculated salt concentration added to the system.
         """ 
         cation_tpl = self.db.get_template(pmb_type="particle",
                                           name=cation_name)
@@ -691,9 +695,9 @@ class pymbe_library():
                                             name=anion_tpl.initial_state)
         anion_charge = anion_state.z
         if cation_charge <= 0:
-            raise ValueError(f'ERROR cation charge must be positive, charge {cation_charge}')
+            raise ValueError(f'cation charge must be positive, got {cation_charge=:+.2e}')
         if anion_charge >= 0:
-            raise ValueError(f'ERROR anion charge must be negative, charge {anion_charge}')
+            raise ValueError(f'anion charge must be negative, got {anion_charge=:+.2e}')
         # Calculate the number of ions in the simulation box
         volume=self.units.Quantity(np.prod(box_l), 'reduced_length**3')
         if c_salt.check('[substance] [length]**-3'):
@@ -703,7 +707,7 @@ class pymbe_library():
             N_ions= int((volume*c_salt.to('reduced_length**-3')).magnitude)
             c_salt_calculated=N_ions/volume
         else:
-            raise ValueError('Unknown units for c_salt, please provided it in [mol / volume] or [particle / volume]', c_salt)
+            raise ValueError(f'Unknown units for c_salt, please provided it in [mol / volume] or [particle / volume], got [{c_salt.units}]')
         N_cation = N_ions*abs(anion_charge)
         N_anion = N_ions*abs(cation_charge)
         self.create_particle(box_l=box_l, 
@@ -759,7 +763,7 @@ class pymbe_library():
 
     def create_counterions(self, object_name, cation_name, anion_name, box_l):
         """
-        Creates particles of 'cation_name' and 'anion_name' in 'espresso_system' to counter the net charge of 'object_name'.
+        Creates particles of 'cation_name' and 'anion_name' in the system to counter the net charge of 'object_name'.
         
         Args:
             object_name ('str'): 
@@ -810,11 +814,11 @@ class pymbe_library():
         if object_charge['positive'] % abs(anion_charge) == 0:
             counterion_number[anion_name]=int(object_charge['positive']/abs(anion_charge))
         else:
-            raise ValueError('The number of positive charges in the pmb_object must be divisible by the  charge of the anion')
+            raise ValueError('The number of positive charges in the pmb_object must be divisible by the charge of the anion')
         if object_charge['negative'] % abs(cation_charge) == 0:
             counterion_number[cation_name]=int(object_charge['negative']/cation_charge)
         else:
-            raise ValueError('The number of negative charges in the pmb_object must be divisible by the  charge of the cation')
+            raise ValueError('The number of negative charges in the pmb_object must be divisible by the charge of the cation')
         if counterion_number[cation_name] > 0: 
             self.create_particle(box_l=box_l, 
                                  name=cation_name, 
@@ -835,7 +839,7 @@ class pymbe_library():
 
     def create_hydrogel(self, name, box_l, use_default_bond=False, gen_angle=False):
         """ 
-        Creates a hydrogel in espresso_system using a pyMBE hydrogel template given by 'name'
+        Creates a hydrogel in the system using a pyMBE hydrogel template given by 'name'.
 
         Args:
             box_l('list[float,float,float]'): list of floats with the dimensions of the box
@@ -966,7 +970,7 @@ class pymbe_library():
 
         Returns:
             ('list' of 'int'): 
-                List with the 'molecule_id' of the pyMBE molecule instances created into 'espresso_system'.
+                List with the 'molecule_id' of the pyMBE molecule instances created into the system.
 
         Notes:
             - This function can be used to create both molecules and peptides.    
@@ -1029,7 +1033,6 @@ class pymbe_library():
                                                                   instance_id=prev_central_bead_id).name
                     prev_central_bead_pos = self.db.get_instance(pmb_type="particle", 
                                                                   instance_id=prev_central_bead_id).position
-                    # prev_central_bead_pos = espresso_system.part.by_id(prev_central_bead_id).pos
                     first_residue = False          
                 else:
                     
@@ -1107,7 +1110,7 @@ class pymbe_library():
 
         Returns:
             ('list' of 'int'): 
-                List with the ids of the particles created into 'espresso_system'.
+                List with the ids of the particles created into the system.
         """       
         if number_of_particles <=0:
             return []
@@ -1271,7 +1274,6 @@ class pymbe_library():
         
         central_bead_position = self.db.get_instance(pmb_type="particle", 
                                                                   instance_id=central_bead_id).position
-        # # central_bead_position=espresso_system.part.by_id(central_bead_id).pos
 
         # Assigns residue_id to the central_bead particle created.
         self.db._update_instance(pmb_type="particle",
@@ -1881,7 +1883,7 @@ class pymbe_library():
         """
         valid_model_keys = ['1beadAA','2beadAA']
         if model not in valid_model_keys:
-            raise ValueError('Invalid key for the protein model, supported models are {valid_model_keys}')
+            raise ValueError(f'Invalid key for the protein model, supported models are {valid_model_keys}')
         
         residue_list = self._get_residue_list_from_sequence(sequence=sequence)
         tpl = ProteinTemplate(name=name,
@@ -1909,7 +1911,6 @@ class pymbe_library():
                               side_chains=side_chains)
         self.db._register_template(tpl)
 
-    
     def delete_instances_in_system(self, instance_id, pmb_type):
         """
         Deletes the instance with instance_id from the ESPResSo system. 
@@ -1921,9 +1922,6 @@ class pymbe_library():
 
             pmb_type ('str'): 
                 the instance type to be deleted. 
-
-            espresso_system ('espressomd.system.System'): 
-                Instance of a system class from espressomd library.
         """
         if pmb_type == "particle":
             instance_identifier = "particle_id"

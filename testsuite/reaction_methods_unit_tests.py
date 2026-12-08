@@ -21,6 +21,7 @@ import pyMBE
 import numpy as np
 import espressomd
 import unittest as ut
+import re
 
 
 def reaction_method_test_template(parameters):
@@ -100,10 +101,10 @@ def reaction_method_test_template(parameters):
 
         # Check that pyMBE raises an error if wrong charge signs are provided 
         if parameters["z_Na"]<0:
-            np.testing.assert_raises(ValueError, pmb.setup_gcmc, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"salt cation charge must be positive, got salt_cation_charge={parameters['z_Na']:+.2e}"), pmb.setup_gcmc, **input_parameters)
             return
         if parameters["z_Cl"]>0:
-            np.testing.assert_raises(ValueError, pmb.setup_gcmc, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"salt anion charge must be negative, got salt_anion_charge={parameters['z_Cl']:+.2e}"), pmb.setup_gcmc, **input_parameters)
             return
 
         # Add the reactions using pyMBE
@@ -130,16 +131,16 @@ def reaction_method_test_template(parameters):
  
         # Check that pyMBE raises an error if wrong charge signs are provided 
         if parameters["z_H"]<0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_reactions, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"proton charge must be positive, got proton_charge={parameters['z_H']:+.2e}"), pmb.setup_grxmc_reactions, **input_parameters)
             return
         if parameters["z_Na"]<0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_reactions, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"salt cation charge must be positive, got salt_cation_charge={parameters['z_Na']:+.2e}"), pmb.setup_grxmc_reactions, **input_parameters)
             return
         if parameters["z_OH"]>0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_reactions, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"hydroxide charge must be negative, got hydroxide_charge={parameters['z_OH']:+.2e}"), pmb.setup_grxmc_reactions, **input_parameters)
             return
         if parameters["z_Cl"]>0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_reactions, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"salt anion charge must be negative, got salt_anion_charge={parameters['z_Cl']:+.2e}"), pmb.setup_grxmc_reactions, **input_parameters)
             return
 
         grxmc, _ = pmb.setup_grxmc_reactions(**input_parameters)
@@ -200,10 +201,10 @@ def reaction_method_test_template(parameters):
 
         # Check that pyMBE raises an error if wrong charge signs are provided 
         if parameters["z_H"]<0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_unified, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"cation charge must be positive, got cation_charge={parameters['z_H']:+.2e}"), pmb.setup_grxmc_unified, **input_parameters)
             return
         if parameters["z_OH"]>0:
-            np.testing.assert_raises(ValueError, pmb.setup_grxmc_unified, **input_parameters)
+            np.testing.assert_raises_regex(ValueError, re.escape(f"anion charge must be negative, got anion_charge={parameters['z_OH']:+.2e}"), pmb.setup_grxmc_unified, **input_parameters)
             return
 
         grxmc, *_ = pmb.setup_grxmc_unified(**input_parameters)
@@ -246,7 +247,7 @@ class Test(ut.TestCase):
         """
         Unit tests for the constant pH method
         """
-        # check that reactions are correctly set up in the cpH method. ***")
+        # check that reactions are correctly set up in the cpH method.
         for use_exclusion_radius_per_type in [False, True]:
             parameters = {
                     "method": "cpH",
@@ -265,7 +266,7 @@ class Test(ut.TestCase):
         """
         Unit tests for the Grand Canonical Monte Carlo method
         """
-        # Check that reactions are correctly set up in the GCMC method. ***")
+        # Check that reactions are correctly set up in the GCMC method.
         for use_exclusion_radius_per_type in [False, True]:
             parameters = {
                     "method": "gcmc",
@@ -290,7 +291,7 @@ class Test(ut.TestCase):
         """
 
 
-        # check that reactions are correctly set up in the G-RxMC method. ***")
+        # check that reactions are correctly set up in the G-RxMC method.
         for use_exclusion_radius_per_type in [False, True]:
             parameters = {
                     "method": "grxmc",

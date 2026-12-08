@@ -297,25 +297,30 @@ class Test(ut.TestCase):
 
         # check that protein_sequence_parser() raises a ValueError if a wrong residue key is provided
         input_parameters = {"sequence":"rekx"}
-        np.testing.assert_raises(ValueError, 
-                                 hf.protein_sequence_parser, 
-                                 **input_parameters)
+        np.testing.assert_raises_regex(ValueError,
+                                       "Unknown residue one-letter code 'x'",
+                                       hf.protein_sequence_parser,
+                                       **input_parameters)
         input_parameters = {"sequence":"ARG-GLU-TUR-HIS"}
-        np.testing.assert_raises(ValueError, 
-                                 hf.protein_sequence_parser, 
-                                 **input_parameters)
+        np.testing.assert_raises_regex(ValueError,
+                                       "Unknown residue code 'TUR'",
+                                       hf.protein_sequence_parser,
+                                       **input_parameters)
         input_parameters = {"sequence":"A-E-E-X"}
-        np.testing.assert_raises(ValueError, 
-                                 hf.protein_sequence_parser, 
-                                 **input_parameters)
+        np.testing.assert_raises_regex(ValueError,
+                                       "Unknown residue one-letter code 'X'",
+                                       hf.protein_sequence_parser,
+                                       **input_parameters)
         input_parameters = {"sequence":"a-e-e-x"}
-        np.testing.assert_raises(ValueError, 
-                                 hf.protein_sequence_parser,
-                                 **input_parameters)
+        np.testing.assert_raises_regex(ValueError,
+                                       "Unknown residue one-letter code 'x'",
+                                       hf.protein_sequence_parser,
+                                       **input_parameters)
         input_parameters = {"sequence":["A", "E","X"]}
-        np.testing.assert_raises(ValueError, 
-                                 hf.protein_sequence_parser, 
-                                 **input_parameters)
+        np.testing.assert_raises_regex(ValueError,
+                                       "Unknown residue code 'X'",
+                                       hf.protein_sequence_parser,
+                                       **input_parameters)
     def test_check_aminoacid_key(self):
         """
         Unit tests for check_aminoacid_key()
